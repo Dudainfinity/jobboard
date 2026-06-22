@@ -1,0 +1,60 @@
+<% content_for :title, "Vagas" %>
+
+<%= form_with url: jobs_path, method: :get, class: "search-bar" do |f| %>
+  <%= f.search_field :q, value: params[:q], placeholder: "Cargo, empresa ou palavra-chave..." %>
+  <%= f.submit "Buscar" %>
+<% end %>
+
+<div class="layout">
+  <aside class="filters">
+    <%= form_with url: jobs_path, method: :get do |f| %>
+      <%= f.hidden_field :q, value: params[:q] %>
+
+      <h3>Categoria</h3>
+      <%= f.select :category,
+            options_for_select([["Todas", ""]] + Job::CATEGORIES.map { |c| [c, c] }, params[:category]),
+            {}, onchange: "this.form.requestSubmit()" %>
+
+      <h3>Localização</h3>
+      <%= f.text_field :location, value: params[:location], placeholder: "Cidade ou 'Remoto'" %>
+
+      <label class="check">
+        <%= f.check_box :remote, { checked: params[:remote].present?, onchange: "this.form.requestSubmit()" }, "true", nil %>
+        Apenas remotas
+      </label>
+
+      <%= f.submit "Filtrar", class: "btn-filter" %>
+      <% if params[:q].present? || params[:category].present? || params[:location].present? || params[:remote].present? %>
+        <%= link_to "Limpar filtros", jobs_path, class: "clear" %>
+      <% end %>
+    <% end %>
+  </aside>
+
+  <section class="results">
+    <p class="count"><strong><%= @total %></strong> <%= "vaga".pluralize(@total) %> encontrada<%= "s" if @total != 1 %></p>
+
+    <% if @jobs.any? %>
+      <div class="job-list">
+        <% @jobs.each do |job| %>
+          <article class="job">
+            <div class="job-head">
+              <h2><%= link_to job.title, job_path(job) %></h2>
+              <% if job.remote? %><span class="tag remote">Remoto</span><% end %>
+            </div>
+            <p class="company"><%= job.company %> · <%= job.location %></p>
+            <p class="desc"><%= truncate(job.description, length: 130) %></p>
+            <div class="meta">
+              <span class="badge"><%= job.category %></span>
+              <span class="badge alt"><%= job.employment_type %></span>
+              <span class="salary"><%= job.salary_range %></span>
+            </div>
+          </article>
+        <% end %>
+      </div>
+
+      <nav class="pagination"><%== pagy_nav(@pagy) if @pagy.pages > 1 %></nav>
+    <% else %>
+      <div class="empty">Nenhuma vaga encontrada com esses filtros.</div>
+    <% end %>
+  </section>
+</div>

@@ -1,0 +1,17 @@
+<% content_for :title, @job.title %>
+
+<%= link_to "← Voltar às vagas", jobs_path, class: "back" %>
+
+<article class="job-detail">
+  <div class="job-head">
+    <h1><%= @job.title %></h1>
+    <% if @job.remote? %><span class="tag remote">Remoto</span><% end %>
+  </div>
+  <p class="company"><%= @job.company %> · <%= @job.location %></p>
+  <div class="meta">
+    <span class="badge"><%= @job.category %></span>
+    <span class="badge alt"><%= @job.employment_type %></span>
+    <span class="salary"><%= @job.salary_range %></span>
+  </div>
+  <div class="description"><%= simple_format(@job.description) %></div>
+</article>
